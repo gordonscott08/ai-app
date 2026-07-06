@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5 · Inference — How LLMs Work</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="/">How LLMs Work</a>
+      <a href="/neurons.html">1 · Neural Networks</a>
+      <a href="/training.html">2 · Training</a>
+      <a href="/tokens.html">3 · Tokens</a>
+      <a href="/attention.html">4 · Attention</a>
+      <a class="active" href="/inference.html">5 · Inference</a>
+    </div>
+  </nav>
+
+  <main class="wide">
+    <p class="kicker">Module 5</p>
+    <h1>Inference: the prediction loop</h1>
+    <p class="lede">
+      Training is over; the knobs are frozen. <strong>Inference</strong> is using the model — and it's
+      nothing more than next-word prediction run in a loop.
+    </p>
+
+    <h2>One loop to rule them all</h2>
+    <p>When you send a prompt to an LLM, this happens — and only this:</p>
+    <svg class="loop-diagram" viewBox="0 0 720 190" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#55556b"/>
+        </marker>
+      </defs>
+      <g font-family="sans-serif" font-size="13" text-anchor="middle">
+        <rect x="15" y="60" width="130" height="56" rx="10" fill="#eef0fe" stroke="#4f46e5" stroke-width="1.5"/>
+        <text x="80" y="84" fill="#1c1c28" font-weight="700">prompt tokens</text>
+        <text x="80" y="102" fill="#55556b" font-size="11">[464, 3797, …]</text>
+
+        <rect x="205" y="60" width="130" height="56" rx="10" fill="#fff" stroke="#c9c9d8" stroke-width="1.5"/>
+        <text x="270" y="84" fill="#1c1c28" font-weight="700">neural network</text>
+        <text x="270" y="102" fill="#55556b" font-size="11">modules 1–4</text>
+
+        <rect x="395" y="60" width="140" height="56" rx="10" fill="#fff" stroke="#c9c9d8" stroke-width="1.5"/>
+        <text x="465" y="84" fill="#1c1c28" font-weight="700">probabilities</text>
+        <text x="465" y="102" fill="#55556b" font-size="11">for every token</text>
+
+        <rect x="595" y="60" width="110" height="56" rx="10" fill="#fdf1e0" stroke="#ea8c1f" stroke-width="1.5"/>
+        <text x="650" y="84" fill="#1c1c28" font-weight="700">pick one</text>
+        <text x="650" y="102" fill="#55556b" font-size="11">sample / argmax</text>
+
+        <line x1="145" y1="88" x2="200" y2="88" stroke="#55556b" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="335" y1="88" x2="390" y2="88" stroke="#55556b" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="535" y1="88" x2="590" y2="88" stroke="#55556b" stroke-width="2" marker-end="url(#arr)"/>
+        <path d="M 650 120 L 650 160 L 80 160 L 80 121" fill="none" stroke="#ea8c1f" stroke-width="2" marker-end="url(#arr)"/>
+        <text x="365" y="153" fill="#ea8c1f" font-size="12" font-weight="700">append the chosen token to the input … and run it all again</text>
+      </g>
+    </svg>
+    <p>
+      Every word ChatGPT has ever said was produced one token at a time by this loop. There's no plan,
+      no sentence sketched in advance — just "given everything so far, what's likely next?", repeated.
+    </p>
+
+    <h2>Try it: a tiny language model, trained in your browser</h2>
+    <p>
+      The model below was just trained — the moment this page loaded — by counting which word follows
+      which pairs of words in a small storybook corpus (about 100 sentences). It's a
+      <strong>trigram model</strong>: a lookup table, not a neural network. Real LLMs replace the table
+      with the deep network from Modules 1–4 so they can <em>generalize</em> to contexts they've never
+      seen. The generation loop, though, is <em>identical</em> — and watching it here is watching the
+      real thing.
+    </p>
+
+    <div class="widget">
+      <p class="widget-title">Playground · Generate text, one token at a time</p>
+      <div class="controls">
+        <div class="control">
+          <label>start with…</label>
+          <select id="prompt-select">
+            <option value="the cat">the cat</option>
+            <option value="the dog">the dog</option>
+            <option value="a bird">a bird</option>
+            <option value="the old wizard">the old wizard</option>
+            <option value="the dragon">the dragon</option>
+          </select>
+        </div>
+        <button id="step-btn" class="primary">Predict next word</button>
+        <button id="auto-btn">▶ Auto-generate</button>
+        <button id="reset-btn">Reset</button>
+        <div class="control" style="min-width:200px;">
+          <label>temperature <output id="temp-out">1.0</output></label>
+          <input type="range" id="temp" min="0.05" max="2" step="0.05" value="1">
+        </div>
+      </div>
+
+      <div class="gen-text" id="gen-text"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:24px;">
+        <div style="flex:1 1 340px;">
+          <h3 style="margin-top:4px; font-size:15px;" id="bars-title">What the model expects next</h3>
+          <div class="prob-bars" id="prob-bars"></div>
+          <p class="hint" id="context-note"></p>
+        </div>
+        <div style="flex:1 1 260px;">
+          <h3 style="margin-top:4px; font-size:15px;">What temperature does</h3>
+          <p style="font-size:14.5px; margin-top:6px;">
+            Before picking, the probabilities are reshaped by the <strong>temperature</strong>:
+          </p>
+          <ul style="font-size:14.5px; padding-left:20px;">
+            <li><strong>Low (→0):</strong> always take the top choice. Predictable, repetitive — try it, the story loops.</li>
+            <li><strong>1.0:</strong> sample true to the learned probabilities.</li>
+            <li><strong>High (→2):</strong> flatten the odds; rare words win often. Creative, then unhinged.</li>
+          </ul>
+          <p style="font-size:14.5px;">
+            The <span style="color:#ea8c1f; font-weight:700;">orange bar</span> shows which token the
+            sampler actually picked on the last step.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Worth noticing</h3>
+    <ul>
+      <li><strong>The bars are the whole output.</strong> The model never "decides to write a story" — it only ever emits one probability table at a time. All apparent intent lives in the loop.</li>
+      <li><strong>Same prompt, different stories.</strong> At temperature 1, run twice — sampling makes generation non-deterministic. This is why ChatGPT answers the same question differently each time.</li>
+      <li><strong>It only knows its training data.</strong> This toy learned from ~100 sentences, so it can only remix them. Scale the corpus to the internet and the table to a trillion-parameter network, and remixing starts to look like understanding.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Bringing all five modules together:</strong> your prompt is tokenized (3) and embedded (3),
+      flows through stacked attention (4) and neuron layers (1) whose weights were set by gradient
+      descent on trillions of words (2), producing next-token probabilities that a sampler turns into
+      text, one token at a time (5). That's it. That's the whole magic trick — and now you've built
+      intuition for every step of it.
+    </div>
+
+    <div class="pager">
+      <a href="/attention.html"><small>Previous</small>← Attention</a>
+      <a class="next" href="/"><small>Finished!</small>Back to overview →</a>
+    </div>
+  </main>
+
+  <footer>Runs entirely in your browser.</footer>
+  <script type="module" src="/src/inference.js"></script>
+</body>
+</html>

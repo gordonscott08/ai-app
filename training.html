@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2 · Training — How LLMs Work</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="/">How LLMs Work</a>
+      <a href="/neurons.html">1 · Neural Networks</a>
+      <a class="active" href="/training.html">2 · Training</a>
+      <a href="/tokens.html">3 · Tokens</a>
+      <a href="/attention.html">4 · Attention</a>
+      <a href="/inference.html">5 · Inference</a>
+    </div>
+  </nav>
+
+  <main class="wide">
+    <p class="kicker">Module 2</p>
+    <h1>Training: rolling downhill</h1>
+    <p class="lede">
+      In Module 1 you watched a network's decision boundary bend itself into shape. Nobody was steering.
+      This module shows the algorithm that was doing the steering: <strong>gradient descent</strong>.
+    </p>
+
+    <h2>The setup: wrongness as a number</h2>
+    <p>
+      Training starts by defining a <strong>loss function</strong> — a single number measuring how wrong
+      the model currently is. For an LLM the recipe is beautifully simple:
+    </p>
+    <ol>
+      <li>Take a sentence from the training data: <em>"the cat sat on the ___"</em></li>
+      <li>Ask the model to predict the hidden word.</li>
+      <li>The loss is high if it put little probability on <em>"mat"</em>, low if it was confident and right.</li>
+    </ol>
+    <p>
+      Every weight in the network affects the loss. So you can imagine the loss as a
+      <strong>landscape</strong>: each possible setting of the weights is a location, and the height at
+      that location is how wrong the model would be there. Training is a search for a low point.
+    </p>
+
+    <h2>The algorithm: feel the slope, step downhill</h2>
+    <p>
+      Here's a loss landscape for a model with just <em>one</em> weight, so we can draw it. The ball is the
+      current weight value. Gradient descent repeats two moves:
+      <strong>1)</strong> compute the slope (the <em>gradient</em>) at the ball's position, and
+      <strong>2)</strong> step in the downhill direction, with step size scaled by the
+      <strong>learning rate</strong>. Click anywhere on the curve to drop the ball, then step or run.
+    </p>
+
+    <div class="widget">
+      <p class="widget-title">Playground · Gradient descent</p>
+      <div class="controls">
+        <button id="step-btn">Step once</button>
+        <button id="run-btn" class="primary">▶ Run</button>
+        <button id="reset-btn">Reset</button>
+        <div class="control" style="min-width:220px;">
+          <label>learning rate <output id="lr-out"></output></label>
+          <input type="range" id="lr" min="-2.3" max="0.45" step="0.01" value="-1.1">
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:18px;">
+        <div style="flex:2 1 400px;">
+          <canvas id="landscape" class="viz clickable" width="600" height="360"></canvas>
+          <p class="hint">Click the curve to place the ball. The arrow shows the gradient: which way is uphill, and how steep.</p>
+        </div>
+        <div style="flex:1 1 230px;">
+          <canvas id="loss-steps" class="viz" width="280" height="160"></canvas>
+          <div class="stat-row" style="flex-direction:column; gap:6px;">
+            <span>steps taken: <b id="steps">0</b></span>
+            <span>weight w: <b id="w-val">—</b></span>
+            <span>loss(w): <b id="loss-val">—</b></span>
+            <span>slope: <b id="grad-val">—</b></span>
+          </div>
+        </div>
+      </div>
+      <div class="formula">
+        w<sub>next</sub> = w − <span class="hl">learning&nbsp;rate</span> × <span class="hl2">slope(w)</span>
+      </div>
+    </div>
+
+    <h3>Four experiments to run</h3>
+    <ul>
+      <li><strong>Small learning rate (≈0.01):</strong> reliable but painfully slow — many tiny steps.</li>
+      <li><strong>Medium (≈0.1):</strong> the sweet spot here. Smooth, quick convergence.</li>
+      <li><strong>Large (≈1+):</strong> the ball overshoots the valley, ricochets between the walls, and can fly off entirely — <em>divergence</em>. This is a real failure mode when training big models.</li>
+      <li><strong>Two valleys:</strong> drop the ball on the far left vs. far right. It settles into different valleys — gradient descent only finds a <em>local</em> minimum, whichever one is downhill from where it started. Notice one valley is deeper than the other.</li>
+    </ul>
+
+    <div class="callout">
+      <strong>Now scale it up.</strong> A real LLM doesn't have 1 weight — it has billions. The landscape
+      isn't a curve, it's a surface in a billion-dimensional space (unimaginable, but the math doesn't
+      care). Calculus gives the slope along every dimension at once — an algorithm called
+      <strong>backpropagation</strong> — and the model takes a downhill step for <em>all</em> weights
+      simultaneously. That's the entire training loop: guess the next word, measure wrongness, nudge every
+      knob slightly downhill, repeat <em>trillions</em> of times.
+    </div>
+
+    <h2>Why this produces intelligence-ish behavior</h2>
+    <p>
+      Nothing in that loop mentions grammar, facts, or reasoning. But to keep making the loss go down on
+      trillions of words — news, code, novels, conversations — the network is <em>forced</em> to discover
+      structure: spelling, then syntax, then facts ("the Eiffel Tower is in ___"), then style, then
+      chains of reasoning, because each discovery buys it a lower loss. The knowledge in an LLM is
+      whatever gradient descent found useful for predicting the next word.
+    </p>
+    <p>
+      You already have everything needed to see this end-to-end: go back to the
+      <a href="/neurons.html">Module 1 playground</a>, pick the spiral, and watch the loss chart while it
+      trains. That falling curve is exactly the ball rolling downhill — in an 8-neuron landscape instead
+      of a 1-weight one.
+    </p>
+
+    <div class="pager">
+      <a href="/neurons.html"><small>Previous</small>← Neural Networks</a>
+      <a class="next" href="/tokens.html"><small>Next module</small>Tokens: how models read →</a>
+    </div>
+  </main>
+
+  <footer>Runs entirely in your browser.</footer>
+  <script type="module" src="/src/training.js"></script>
+</body>
+</html>

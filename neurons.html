@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1 · Neural Networks — How LLMs Work</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="/">How LLMs Work</a>
+      <a class="active" href="/neurons.html">1 · Neural Networks</a>
+      <a href="/training.html">2 · Training</a>
+      <a href="/tokens.html">3 · Tokens</a>
+      <a href="/attention.html">4 · Attention</a>
+      <a href="/inference.html">5 · Inference</a>
+    </div>
+  </nav>
+
+  <main class="wide">
+    <p class="kicker">Module 1</p>
+    <h1>Neural Networks</h1>
+    <p class="lede">
+      Every large language model — GPT, Claude, Gemini — is built out of one astonishingly simple
+      component, repeated billions of times. Let's meet it.
+    </p>
+
+    <h2>A neuron is just multiply, add, squash</h2>
+    <p>
+      Despite the brainy name, an artificial <strong>neuron</strong> is a tiny calculator. It takes some
+      input numbers, multiplies each by a <strong>weight</strong> (how much that input matters), adds them
+      up along with a <strong>bias</strong> (a baseline nudge), and squashes the result into a friendly
+      range with an <strong>activation function</strong>. That's the whole thing:
+    </p>
+    <div class="formula">
+      output&nbsp;=&nbsp;squash(&nbsp;<span class="hl">w₁</span>·x₁&nbsp;+&nbsp;<span class="hl">w₂</span>·x₂&nbsp;+&nbsp;<span class="hl">b</span>&nbsp;)
+    </div>
+    <p>
+      The inputs <code>x₁, x₂</code> are the data. The weights and bias (highlighted) are the neuron's
+      <em>adjustable knobs</em> — the things that get tuned during training. Try turning them:
+    </p>
+
+    <div class="widget">
+      <p class="widget-title">Playground · One neuron, live</p>
+      <div style="display:flex; flex-wrap:wrap; gap:24px; align-items:center;">
+        <svg id="neuron-svg" viewBox="0 0 460 240" style="flex:1 1 380px; max-width:560px;"></svg>
+        <div style="flex:1 1 260px;">
+          <div class="controls" style="flex-direction:column; align-items:stretch;">
+            <div class="control"><label>input x₁ <output id="x1-out"></output></label>
+              <input type="range" id="x1" min="-1" max="1" step="0.05" value="0.8"></div>
+            <div class="control"><label>input x₂ <output id="x2-out"></output></label>
+              <input type="range" id="x2" min="-1" max="1" step="0.05" value="0.3"></div>
+            <div class="control"><label>weight w₁ <output id="w1-out"></output></label>
+              <input type="range" id="w1" min="-3" max="3" step="0.1" value="1.5"></div>
+            <div class="control"><label>weight w₂ <output id="w2-out"></output></label>
+              <input type="range" id="w2" min="-3" max="3" step="0.1" value="-1"></div>
+            <div class="control"><label>bias b <output id="b-out"></output></label>
+              <input type="range" id="b" min="-3" max="3" step="0.1" value="0"></div>
+          </div>
+        </div>
+      </div>
+      <div class="formula" id="neuron-formula"></div>
+      <p class="hint">
+        Blue connections are positive weights (excite the neuron), red are negative (inhibit it), and
+        thickness shows strength. The squash here is the <em>sigmoid</em> function, which maps any number
+        into 0–1 — handy for reading the output as a probability or a yes/no confidence.
+      </p>
+    </div>
+
+    <div class="callout">
+      <strong>Scale check:</strong> this neuron has 3 knobs. GPT-class models have hundreds of
+      <em>billions</em>. But every single one is doing exactly what you see above — multiply, add, squash.
+    </div>
+
+    <h2>One neuron draws one straight line</h2>
+    <p>
+      A single neuron with two inputs can only make decisions with a straight boundary: "output high on
+      this side, low on that side." That's fine for simple questions, but useless for anything with
+      curves or islands. The fix is the whole trick of deep learning: <strong>feed neurons into other
+      neurons</strong>. Each layer bends and folds the space a little, and a few layers together can carve
+      out shockingly complicated shapes.
+    </p>
+
+    <h2>Watch a network learn shapes</h2>
+    <p>
+      Below is a real neural network — two inputs (the x and y position of a point), two hidden layers of
+      8 neurons, one output. Its job: look at a point's position and predict whether it's
+      <span style="color:#4f46e5; font-weight:700;">blue</span> or
+      <span style="color:#ea8c1f; font-weight:700;">orange</span>. The shaded background shows its current
+      guess for every location. Press <strong>Train</strong> and watch the boundary bend itself around the data.
+    </p>
+
+    <div class="widget">
+      <p class="widget-title">Playground · Decision boundary</p>
+      <div class="controls">
+        <button id="train-btn" class="primary">▶ Train</button>
+        <button id="reset-btn">Reset network</button>
+        <div class="control">
+          <label>dataset</label>
+          <select id="preset">
+            <option value="blobs">Two blobs (easy)</option>
+            <option value="xor" selected>Four corners / XOR (classic)</option>
+            <option value="circle">Circle in a ring (curvy)</option>
+            <option value="spiral">Two spirals (hard!)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label>your click adds</label>
+          <div style="display:flex; gap:6px;">
+            <button id="class-blue" class="toggled" style="background:#4f46e5;border-color:#4f46e5;color:#fff;">blue point</button>
+            <button id="class-orange">orange point</button>
+          </div>
+        </div>
+        <div class="control"><label>learning rate <output id="lr-out"></output></label>
+          <input type="range" id="lr" min="-3" max="0.3" step="0.05" value="-0.6"></div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:18px;">
+        <div style="flex:2 1 380px;">
+          <canvas id="board" class="viz clickable" width="560" height="420"></canvas>
+          <p class="hint">Click anywhere on the board to add your own points, then train on them.</p>
+        </div>
+        <div style="flex:1 1 220px;">
+          <canvas id="loss-chart" class="viz" width="280" height="150"></canvas>
+          <div class="stat-row" style="flex-direction:column; gap:6px;">
+            <span>training steps: <b id="epoch">0</b></span>
+            <span>loss (avg error): <b id="loss">—</b></span>
+          </div>
+          <p class="hint">
+            <strong>Loss</strong> measures how wrong the network is right now. Training = making this
+            number go down. Much more on that in Module 2.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Things worth trying</h3>
+    <ul>
+      <li><strong>Two blobs</strong> trains almost instantly — one straight-ish line is enough.</li>
+      <li><strong>XOR</strong> is famous: it's impossible for a single neuron, but easy for a network. This one example killed AI research for a decade in the 1970s until multi-layer training was figured out.</li>
+      <li><strong>The spiral</strong> may need a minute and a nudge to the learning rate. Watch how the boundary starts as a blur and gradually discovers structure — nobody tells it a spiral is there.</li>
+      <li>Crank the learning rate to max and watch training thrash or blow up. Set it to minimum and watch it crawl. (Module 2 explains why.)</li>
+    </ul>
+
+    <div class="callout warm">
+      <strong>The connection to language:</strong> an LLM does the same thing at absurd scale. Instead of
+      2 inputs (x, y position) it takes thousands of numbers representing text (Module 3), and instead of
+      outputting "blue or orange" it outputs a score for every possible next word (Module 5). But it's
+      the same machine: layers of multiply-add-squash, with a boundary-bending capacity so large it can
+      "carve up" the space of all human sentences.
+    </div>
+
+    <div class="pager">
+      <a href="/"><small>Home</small>← Overview</a>
+      <a class="next" href="/training.html"><small>Next module</small>Training: how the knobs get tuned →</a>
+    </div>
+  </main>
+
+  <footer>Runs entirely in your browser — the network above is ~100 lines of JavaScript.</footer>
+  <script type="module" src="/src/neurons.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3 · Tokens &amp; Embeddings — How LLMs Work</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="/">How LLMs Work</a>
+      <a href="/neurons.html">1 · Neural Networks</a>
+      <a href="/training.html">2 · Training</a>
+      <a class="active" href="/tokens.html">3 · Tokens</a>
+      <a href="/attention.html">4 · Attention</a>
+      <a href="/inference.html">5 · Inference</a>
+    </div>
+  </nav>
+
+  <main class="wide">
+    <p class="kicker">Module 3</p>
+    <h1>Tokens &amp; Embeddings</h1>
+    <p class="lede">
+      Neural networks eat numbers, not words. Before any of the machinery from Modules 1–2 can touch
+      language, text has to become numbers — twice, actually.
+    </p>
+
+    <h2>Step 1: chop text into tokens</h2>
+    <p>
+      A <strong>tokenizer</strong> splits text into chunks called <strong>tokens</strong> and assigns each
+      one an ID number from a fixed dictionary (the <em>vocabulary</em>). Tokens are usually not whole
+      words — common words get their own token, while rarer words are built from reusable pieces
+      (<code>un</code> + <code>break</code> + <code>able</code>). This keeps the dictionary small
+      (~50,000–200,000 entries) while still being able to spell <em>anything</em>.
+    </p>
+
+    <div class="widget">
+      <p class="widget-title">Playground · Toy tokenizer</p>
+      <textarea id="tok-input" rows="3" spellcheck="false">The unbreakable robot was rethinking its interesting situation.</textarea>
+      <div class="token-strip" id="tok-strip"></div>
+      <div class="stat-row">
+        <span>tokens: <b id="tok-count">0</b></span>
+        <span>characters: <b id="char-count">0</b></span>
+        <span>as the model sees it: <b id="tok-ids" style="font-weight:600;"></b></span>
+      </div>
+      <p class="hint">
+        Type your own text. Each colored chip is one token; the small number is its ID in this demo's
+        ~300-entry vocabulary. Notice how common words and word-pieces (<code>the</code>,
+        <code>ing</code>, <code>re</code>) survive as single tokens, while unusual words shatter into
+        fragments. Try a made-up word like <em>flurbotron</em>.
+      </p>
+    </div>
+
+    <div class="callout">
+      <strong>Key idea:</strong> from the model's point of view your prompt never existed as text.
+      "The cat" is just something like <code>[464, 3797]</code>. Everything an LLM does, it does to
+      lists of token IDs. (Real tokenizers like GPT's are learned from data by repeatedly merging the
+      most frequent character pairs — the demo above uses a hand-made mini-vocabulary of the same style.)
+    </div>
+
+    <h2>Step 2: give each token a meaning vector</h2>
+    <p>
+      An ID like <code>3797</code> is arbitrary — it says nothing about cats. So the first layer of an
+      LLM swaps each token ID for an <strong>embedding</strong>: a long list of numbers (thousands of
+      them in real models) that acts as coordinates in a "meaning space." These coordinates are
+      <em>learned during training</em>, and something remarkable happens: words used in similar ways
+      drift close together.
+    </p>
+
+    <div class="widget">
+      <p class="widget-title">Playground · A map of meaning</p>
+      <div style="display:flex; flex-wrap:wrap; gap:18px;">
+        <div style="flex:2 1 400px;">
+          <canvas id="embed-map" class="viz" width="600" height="440"></canvas>
+          <p class="hint">Hover (or tap) a word to see its nearest neighbors in meaning space.</p>
+        </div>
+        <div style="flex:1 1 240px;">
+          <h3 style="margin-top:0;">Nearest neighbors</h3>
+          <div id="neighbors" style="font-family:var(--mono); font-size:14px; color:#33334a;">
+            <em style="color:#8a8aa0; font-family:inherit;">hover a word…</em>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>Meaning becomes arithmetic</h2>
+    <p>
+      Once words are coordinates, you can do <em>algebra on meaning</em>. The classic party trick:
+      take <code>king</code>, subtract <code>man</code>, add <code>woman</code> — and the nearest word to
+      the resulting point is <code>queen</code>. The "royalty" direction and the "gender" direction are
+      actual directions in the space.
+    </p>
+
+    <div class="widget">
+      <p class="widget-title">Playground · Word math</p>
+      <div class="controls">
+        <select id="wm-a"></select>
+        <span style="font-weight:800; font-size:18px;">−</span>
+        <select id="wm-b"></select>
+        <span style="font-weight:800; font-size:18px;">+</span>
+        <select id="wm-c"></select>
+        <button id="wm-go" class="primary">= ?</button>
+      </div>
+      <div class="formula" id="wm-result" style="min-height:26px;">Pick three words and press "= ?"</div>
+      <p class="hint">
+        Other combos to try: <em>puppy − dog + cat</em>, <em>prince − boy + girl</em>,
+        <em>truck − big + small</em>… and some that fail — the space is only as good as its training.
+      </p>
+    </div>
+
+    <div class="callout warm">
+      <strong>Honest footnote:</strong> this demo uses 8-dimensional vectors hand-crafted for clarity.
+      Real embeddings have thousands of dimensions and are learned from data, and the clean arithmetic
+      above works only approximately. But the geometry — similar meaning ⇒ nearby points, concepts as
+      directions — is exactly how the real thing behaves.
+    </div>
+
+    <div class="pager">
+      <a href="/training.html"><small>Previous</small>← Training</a>
+      <a class="next" href="/attention.html"><small>Next module</small>Attention: words in context →</a>
+    </div>
+  </main>
+
+  <footer>Runs entirely in your browser.</footer>
+  <script type="module" src="/src/tokens.js"></script>
+</body>
+</html>

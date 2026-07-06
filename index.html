@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How LLMs Work — An Interactive Introduction</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="/">How LLMs Work</a>
+      <a href="/neurons.html">1 · Neural Networks</a>
+      <a href="/training.html">2 · Training</a>
+      <a href="/tokens.html">3 · Tokens</a>
+      <a href="/attention.html">4 · Attention</a>
+      <a href="/inference.html">5 · Inference</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="hero">
+      <p class="kicker">An interactive introduction</p>
+      <h1>How do ChatGPT and Claude actually work?</h1>
+      <p class="lede">
+        Five short, hands-on lessons that build a large language model from the ground up —
+        no math degree required. Every idea comes with something you can poke, drag, and break.
+      </p>
+    </div>
+
+    <div class="module-grid">
+      <a class="module-card" href="/neurons.html">
+        <span class="num">1</span>
+        <h3>Neural Networks</h3>
+        <p>Meet the artificial neuron — a tiny machine made of multiply and add. Wire a few together and watch them carve up space.</p>
+      </a>
+      <a class="module-card" href="/training.html">
+        <span class="num">2</span>
+        <h3>Training</h3>
+        <p>Nobody programs a neural network by hand. See how "rolling downhill" on a loss curve tunes millions of knobs automatically.</p>
+      </a>
+      <a class="module-card" href="/tokens.html">
+        <span class="num">3</span>
+        <h3>Tokens &amp; Embeddings</h3>
+        <p>Computers can't read. See how text becomes numbers, and how words with similar meanings end up close together in space.</p>
+      </a>
+      <a class="module-card" href="/attention.html">
+        <span class="num">4</span>
+        <h3>Attention</h3>
+        <p>The breakthrough behind the "T" in GPT: every word looks at every other word to figure out what it means in context.</p>
+      </a>
+      <a class="module-card" href="/inference.html">
+        <span class="num">5</span>
+        <h3>Inference</h3>
+        <p>Put it all together: generate text one word at a time from a real (tiny) language model running in your browser.</p>
+      </a>
+    </div>
+
+    <h2>Who is this for?</h2>
+    <p>
+      Anyone comfortable with basic coding and computing ideas (variables, loops, functions) who wants to
+      understand what's happening inside a large language model — without wading through linear algebra
+      notation or machine-learning jargon. Each module takes about 10–15 minutes.
+    </p>
+
+    <h2>The big picture, up front</h2>
+    <p>A large language model is, at its core, a surprisingly simple loop:</p>
+    <ol>
+      <li><strong>Text is chopped into tokens</strong> — small chunks that get converted to numbers (Module 3).</li>
+      <li><strong>Those numbers flow through a neural network</strong> — billions of multiply-and-add operations (Module 1), with <em>attention</em> letting words share context (Module 4).</li>
+      <li><strong>The network outputs a probability for every possible next token</strong>, picks one, appends it, and repeats (Module 5).</li>
+    </ol>
+    <p>
+      And the network wasn't programmed to do this — it <strong>learned</strong> by playing "guess the next word"
+      on trillions of words of text, nudging its internal knobs slightly after every wrong guess (Module 2).
+    </p>
+    <div class="callout">
+      Start with <a href="/neurons.html"><strong>Module 1: Neural Networks</strong></a> — the modules build on
+      each other, but each one also stands alone if you want to jump around.
+    </div>
+  </main>
+
+  <footer>Built as a teaching tool — every demo runs entirely in your browser.</footer>
+</body>
+</html>
